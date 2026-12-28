@@ -22,11 +22,14 @@ nav{position:fixed;z-index:4;left:0;right:0;bottom:0;display:flex;background:var
 body[data-tab=reg] #listPane,body:not([data-tab=reg]) #regPane,body[data-tab=cal] #listTop{display:none}
 #summary{display:flex;gap:8px}#summary button{flex:1;border-width:2px;padding:6px}#summary b{display:block;font-size:26px}#summary button.on,#seg button.on{background:var(--main);color:#fff}#summary button.on b{color:#fff!important}
 .item.done{filter:grayscale(1);opacity:.5}.item button.ok{background:var(--lime);border-color:var(--lime);color:#17101f;font-weight:700;padding:6px 14px}.item .qty button{font-size:16px;min-width:34px;margin:0 6px}
+html,body,button{touch-action:manipulation}button{-webkit-user-select:none;user-select:none}
+#toast{position:fixed;z-index:6;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 134px);display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 14px}#toast[hidden]{display:none}#toast button{width:auto;flex:none;background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+#big{width:100%;max-height:65vh;object-fit:contain}
 </style></head><body>
 <button class="p" id="scan">바코드 스캔</button>
 <div id="regPane">
 <video id="video" autoplay playsinline muted hidden></video>
-<div id="status" role="status">v18</div>
+<div id="status" role="status">v19</div>
 <label>스캔이 안 되면: 바코드 사진 찍기<input id="shotCode" type="file" accept="image/*" capture="environment"></label>
 <form id="form">
 <input id="code" inputmode="numeric" placeholder="바코드 (직접 입력 가능)">
@@ -49,6 +52,8 @@ body[data-tab=reg] #listPane,body:not([data-tab=reg]) #regPane,body[data-tab=cal
 <div class="row"><select id="filter"></select><button type="button" id="find" aria-label="검색" style="width:52px;flex:none">🔍</button></div>
 <input id="search" type="search" placeholder="상품명, 바코드, 메모 검색" aria-label="검색어" hidden>
 <div id="view"></div>
+<div id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastUndo">↩ 되돌리기</button></div>
+<dialog id="photoDlg"><img id="big" alt=""><p id="bigName"></p><button type="button" id="closePhoto">닫기</button></dialog>
 <dialog id="dlg"><svg id="barsvg"></svg><button type="button" id="closeDlg">닫기</button></dialog>
 </div>
 <nav><button type="button" id="tReg">➕ 등록</button><button type="button" id="vList">📋 목록</button><button type="button" id="vCal">📅 달력</button></nav>
@@ -266,13 +271,25 @@ function render(){
   }
   $('view').innerHTML=h+'</div>'+[...active,...todayDone].filter(i=>i.date===pick).map(card).join('');
 }
+let toastTimer,lastDone=null;
+function toast(i){
+  lastDone=i.id;$('toastText').textContent=i.name+' 완료';$('toast').hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,5000);
+}
+$('toastUndo').onclick=()=>{
+  const i=items.find(i=>i.id===lastDone);if(i){delete i.done;save('items',items);render()}
+  $('toast').hidden=true;
+};
+$('closePhoto').onclick=()=>$('photoDlg').close();
+$('photoDlg').onclick=e=>{if(e.target===$('photoDlg')||e.target===$('big'))$('photoDlg').close()};
 $('view').onclick=e=>{
+  if(e.target.tagName==='IMG'){$('big').src=e.target.src;$('bigName').textContent=e.target.closest('.item').querySelector('b').textContent;return $('photoDlg').showModal()}
   const d=e.target.closest('button')?.dataset; if(!d)return;
   if(d.bar)return showBar(d.bar);
   const hit=items.find(i=>i.id==(d.ok||d.undo||d.id));
   if(hit){
-    if(d.ok)hit.done=today();
-    if(d.undo)delete hit.done;
+    if(d.ok){hit.done=today();toast(hit)}
+    if(d.undo){delete hit.done;$('toast').hidden=true}
     if(d.q)hit.qty=Math.max(1,(hit.qty??1)+ +d.q);
     save('items',items);if(editing===hit.id)clearForm();
   }
