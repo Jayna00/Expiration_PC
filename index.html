@@ -3,6 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="소비기한">
 <title>소비기한</title>
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{color-scheme:light dark;--bg:#f7f5fa;--card:#fff;--ink:#24182f;--line:#ddd3e8;--main:#652f8d;--lime:#8cc63f;--warn:#b86e00;--bad:#c0303b}
 @media(prefers-color-scheme:dark){:root{--bg:#17101f;--card:#231931;--ink:#efe9f5;--line:#40305a;--main:#8a52b5;--lime:#a4d65e;--warn:#f0a83c;--bad:#ff6b73}}
@@ -25,41 +26,52 @@ body[data-tab=reg] #listPane,body:not([data-tab=reg]) #regPane,body[data-tab=cal
 html,body,button{touch-action:manipulation}button{-webkit-user-select:none;user-select:none}
 #toast{position:fixed;z-index:6;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 134px);display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 14px}#toast[hidden]{display:none}#toast button{width:auto;flex:none;background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
 #big{width:100%;max-height:65vh;object-fit:contain}
+[hidden]{display:none!important}
+.field{display:flex;gap:8px}.field input{flex:1;min-width:0}.cam{flex:none;width:52px;margin:4px 0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:22px}
+.prow{display:flex;gap:8px;align-items:stretch;margin:4px 0}.prow>div{flex:1;min-width:0}.pic{flex:none;width:118px;margin:4px 0;border:2px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-size:26px}.pic small{font-size:12px;opacity:.7}.pic img{width:100%;height:100%;object-fit:cover}.pic img:not([hidden])+span{display:none}.pic span{text-align:center}.pic small{display:block}
+#chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}#chips button{width:auto;margin:0;border-radius:22px;padding:9px 13px;font-size:15px;-webkit-touch-callout:none}#chips button.on{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}#chips button.pinned{border:2px solid var(--lime)}
+.item{position:relative}.info>b{display:block;padding-right:34px}.item button.more{position:absolute;right:4px;top:4px;margin:0;border:0;background:none;font-size:22px;padding:2px 10px}
+.menu{position:absolute;z-index:7;right:8px;top:40px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px #0008;min-width:170px;overflow:hidden}.menu button,.item .menu button{display:block;width:100%;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 16px;font-size:15px;text-align:left}
+.acts{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+#remind{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--lime);border-radius:12px;padding:6px 8px 6px 12px;margin-bottom:8px;font-size:14px}#remind span{flex:1}#remind button{width:auto;margin:0;padding:8px 10px;font-size:13px}
+.ver{text-align:right;font-size:12px;opacity:.5}#status{font-size:14px;opacity:.8}#status:empty{display:none}#catDlg button{display:block;margin:6px 0}
+#snow{display:none}body.winter{background-image:linear-gradient(rgba(120,140,255,.16),transparent 260px);background-repeat:no-repeat;background-size:100% 260px;padding-top:calc(env(safe-area-inset-top) + 40px)}
+body.winter #snow{display:block;position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 4px);height:36px;pointer-events:none;color:#a9c8ee}#snow i{position:absolute;font-style:normal}
+body.winter #summary button,body.winter #scan{border-top:5px solid #eaf6ff}
 </style></head><body>
 <button class="p" id="scan">바코드 스캔</button>
 <div id="regPane">
 <video id="video" autoplay playsinline muted hidden></video>
-<div id="status" role="status">v19</div>
-<label>스캔이 안 되면: 바코드 사진 찍기<input id="shotCode" type="file" accept="image/*" capture="environment"></label>
+<div id="status" role="status"></div>
 <form id="form">
-<input id="code" inputmode="numeric" placeholder="바코드 (직접 입력 가능)">
-<input id="name" placeholder="상품명" required>
-<label>상품 사진<input id="photo" type="file" accept="image/*"></label><img id="preview" alt="상품 사진" hidden>
-<label>소비기한<input id="date" type="date" lang="ko-KR" required></label>
+<div class="field"><input id="code" inputmode="numeric" placeholder="바코드"><label class="cam" aria-label="바코드 사진 찍기">📷<input id="shotCode" type="file" accept="image/*" capture="environment" hidden></label></div>
+<div class="prow"><label class="pic" aria-label="상품 사진"><img id="preview" alt="" hidden><span>📷<small>상품 사진</small></span><input id="photo" type="file" accept="image/*" hidden></label>
+<div><input id="name" placeholder="상품명" required><label>소비기한<input id="date" type="date" lang="ko-KR" required></label></div></div>
 <label>개수<input id="qty" type="number" inputmode="numeric" min="0" value="1"></label>
 <input id="memo" placeholder="메모">
-<div class="row"><select id="folder" aria-label="카테고리"></select></div><details><summary>편집</summary><div class="row"><button type="button" id="addF">새로 만들기</button><button type="button" id="renF">이름 수정</button><button type="button" id="icoF">아이콘 변경</button><button type="button" id="delF">삭제</button></div></details>
-<label><input type="checkbox" id="pin" style="width:auto"> 이 카테고리 고정</label>
+<select id="folder" hidden></select><div id="chips"></div>
 <button class="p" id="submit">저장</button><button type="button" id="cancel" hidden>수정 취소</button></form>
 <div id="same"></div>
 <details><summary>설정 · 백업</summary>
 <input id="api" placeholder="Worker 주소 (https://….workers.dev)">
 <div class="row"><button id="exp">백업 저장</button><button id="imp">백업 불러오기</button></div>
 <input id="file" type="file" accept=".json" hidden>
-<button id="upd" type="button">최신 버전 불러오기</button></details>
+<button id="upd" type="button">최신 버전 불러오기</button><div class="ver">v20</div></details>
 </div>
-<div id="listPane"><div id="listTop"><div id="summary"></div><div class="row" id="seg"><button type="button" id="segOn">진행 중</button><button type="button" id="segDone">완료함</button></div></div>
+<div id="listPane"><div id="listTop"><div id="remind" hidden><span id="remindText"></span><button type="button" id="remindGo">백업하기</button><button type="button" id="remindLater">내일</button></div><div id="summary"></div><div class="row" id="seg"><button type="button" id="segOn">진행 중</button><button type="button" id="segDone">완료함</button></div></div>
 <div class="row"><select id="filter"></select><button type="button" id="find" aria-label="검색" style="width:52px;flex:none">🔍</button></div>
 <input id="search" type="search" placeholder="상품명, 바코드, 메모 검색" aria-label="검색어" hidden>
 <div id="view"></div>
+</div>
 <div id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastUndo">↩ 되돌리기</button></div>
 <dialog id="photoDlg"><img id="big" alt=""><p id="bigName"></p><button type="button" id="closePhoto">닫기</button></dialog>
+<div id="snow" aria-hidden="true"><i style="left:6%;top:4px;font-size:18px">❄</i><i style="left:27%;top:20px;font-size:11px;opacity:.6">❄</i><i style="left:48%;top:2px;font-size:13px;opacity:.7">❄</i><i style="left:69%;top:16px;font-size:20px">❄</i><i style="left:90%;top:3px;font-size:11px;opacity:.6">❄</i></div>
+<dialog id="catDlg"><p id="catName"></p><button type="button" id="renF">이름 수정</button><button type="button" id="icoF">아이콘 변경</button><button type="button" id="delF">삭제</button><button type="button" id="closeCat">닫기</button></dialog>
 <dialog id="dlg"><svg id="barsvg"></svg><button type="button" id="closeDlg">닫기</button></dialog>
-</div>
 <nav><button type="button" id="tReg">➕ 등록</button><button type="button" id="vList">📋 목록</button><button type="button" id="vCal">📅 달력</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.15/dist/index.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/barcode-detector@3/dist/iife/ponyfill.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/iife/ponyfill.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -185,7 +197,7 @@ const shown=i=>!i.done||i.done===today();
 function card(i){
   const days=left(i),pic=photos[i.code||'id'+i.id],n=i.qty??1,id=+i.id;
   const buttons=i.done?`<button class="ok" data-undo="${id}">↩ 되돌리기</button><button data-del="${id}">삭제</button>`
-    :`<div class="qty"><button data-q="-1" data-id="${id}" aria-label="개수 줄이기">−</button>${esc(n)}개<button data-q="1" data-id="${id}" aria-label="개수 늘리기">+</button></div><button class="ok" data-ok="${id}">✓ 완료</button><button data-ics="${id}">캘린더에 추가</button><button data-edit="${id}">수정</button><button data-del="${id}">삭제</button>`;
+    :`<div class="acts"><div class="qty"><button data-q="-1" data-id="${id}" aria-label="개수 줄이기">−</button>${esc(n)}개<button data-q="1" data-id="${id}" aria-label="개수 늘리기">+</button></div><button class="ok" data-ok="${id}">✓ 완료</button></div><button class="more" data-menu="${id}" aria-label="더보기">⋯</button><div class="menu" hidden><button data-ics="${id}">📅 캘린더에 추가</button><button data-edit="${id}">✏️ 수정</button><button data-del="${id}">🗑 삭제</button></div>`;
   return `<div class="item ${i.done?'done':days<0?'over':days<=3?'soon':''}">${pic?`<img src="${esc(pic)}" alt="">`:''}<div class="info"><b>${esc(i.name)}</b>
   <small>${esc(kdate(i.date))} (${days<0?-days+'일 지남':days?'D-'+days:'오늘'})</small><small>${esc(ic(i.folder))} ${esc(i.folder)}${i.done?' / '+esc(n)+'개':''}</small><small>${esc(i.memo)}</small>
   ${i.code?`<button class="bar" data-bar="${esc(i.code)}">${esc(i.code)}</button>`:''}${buttons}</div></div>`;
@@ -202,46 +214,92 @@ const base={'쇼케이스':'🧊','실온빵':'🍞','온장고':'♨️','저�
 const ic=n=>icons[n]||base[n]||'📁';
 const allF=()=>[...new Set([...preset,...items.map(i=>i.folder)])];
 function fill(v){
-  $('folder').innerHTML=allF().map(x=>`<option value="${esc(x)}">${esc(ic(x))} ${esc(x)}</option>`).join('');
-  if(v&&allF().includes(v))$('folder').value=v;
+  const all=allF();
+  $('folder').innerHTML=all.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  if(v&&all.includes(v))$('folder').value=v;
+  chips();
+}
+function chips(){
+  const sel=$('folder').value;
+  $('chips').innerHTML=allF().map(x=>`<button type="button" data-f="${esc(x)}" class="${x===sel?'on':''} ${x===pin?'pinned':''}" aria-pressed="${x===sel}">${x===pin?'📌 ':''}${esc(ic(x))} ${esc(x)}</button>`).join('')+'<button type="button" data-add="1" aria-label="새 카테고리">＋</button>';
 }
 function clearForm(){
   const keep=pin;
-  $('form').reset();editing=null;scanned=false;shot=auto='';preview();fill(keep);$('pin').checked=!!pin;
+  $('form').reset();editing=null;scanned=false;shot=auto='';preview();fill(keep);
   $('submit').textContent='저장';$('cancel').hidden=true;
 }
-function setPin(){pin=$('pin').checked?$('folder').value:'';save('pin',pin)}
-$('pin').onchange=setPin;
-$('folder').onchange=()=>{if(!editing)setPin()};
 $('cancel').onclick=clearForm;
-$('addF').onclick=()=>{
-  const n=(prompt('새 카테고리 이름')||'').trim();if(!n)return;
-  if(!preset.includes(n))preset.push(n);
-  save('folders',preset);fill(n);setPin();render();
+let held=null,pressTimer,longFired=false,target='',press={x:0,y:0};
+const chip=e=>e.target.closest('button[data-f]');
+$('chips').onpointerdown=e=>{
+  clearTimeout(pressTimer);held=null;longFired=false;const c=chip(e);if(!c)return;
+  press={x:e.clientX,y:e.clientY};
+  pressTimer=setTimeout(()=>{held=c.dataset.f;longFired=true;navigator.vibrate?.(30);c.style.opacity=.5},500);
 };
+$('chips').onpointermove=e=>{if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>10){clearTimeout(pressTimer);held=null}};
+$('chips').onpointercancel=()=>{clearTimeout(pressTimer);held=null;chips()};
+$('chips').onpointerup=()=>{
+  clearTimeout(pressTimer);if(!held)return;
+  target=held;held=null;setTimeout(()=>{chips();$('catName').textContent=ic(target)+' '+target;$('catDlg').showModal()},60);
+};
+$('chips').oncontextmenu=e=>e.preventDefault();
+$('chips').onclick=e=>{
+  if(longFired){longFired=false;return}
+  if(e.target.closest('button[data-add]')){
+    const n=(prompt('새 카테고리 이름')||'').trim();if(!n)return;
+    if(!allF().includes(n))preset.push(n);
+    save('folders',preset);fill(n);render();return;
+  }
+  const c=chip(e);if(!c)return;
+  const n=c.dataset.f;
+  if($('folder').value===n){pin=pin===n?'':n;save('pin',pin)}else $('folder').value=n;
+  chips();
+};
+$('closeCat').onclick=()=>$('catDlg').close();
 $('renF').onclick=()=>{
-  const o=$('folder').value,n=(prompt('새 이름',o)||'').trim();if(!n||n===o)return;
+  const o=target,n=(prompt('새 이름',o)||'').trim();if(!n||n===o)return;
   if(allF().includes(n))return alert('이미 있는 이름이에요.');
+  const sel=$('folder').value,f=$('filter').value;
   icons[n]=ic(o);delete icons[o];save('icons',icons);
   preset=allF().map(x=>x===o?n:x);
   items.forEach(i=>{if(i.folder===o)i.folder=n});
   if(pin===o){pin=n;save('pin',pin)}
-  const f=$('filter').value;
-  save('folders',preset);save('items',items);fill(n);render();
+  save('folders',preset);save('items',items);fill(sel===o?n:sel);render();
   if(f===o){$('filter').value=n;render()}
+  $('catDlg').close();
 };
 $('icoF').onclick=()=>{
-  const n=$('folder').value,v=(prompt('이모티콘 하나를 입력하세요',ic(n))||'').trim();if(!v)return;
-  icons[n]=v;save('icons',icons);render();
+  const v=(prompt('이모티콘 하나를 입력하세요',ic(target))||'').trim();if(!v)return;
+  icons[target]=v;save('icons',icons);chips();render();$('catDlg').close();
 };
 $('delF').onclick=()=>{
-  const n=$('folder').value;
+  const n=target;
   if(items.some(i=>i.folder===n))return alert('상품이 들어 있는 카테고리예요(완료함 포함). 상품을 옮기거나 지운 뒤 삭제하세요.');
   if(!confirm(n+' 카테고리를 삭제할까요?'))return;
-  preset=preset.filter(x=>x!==n);save('folders',preset);fill();setPin();render();
+  preset=preset.filter(x=>x!==n);save('folders',preset);
+  if(pin===n){pin='';save('pin',pin)}
+  fill($('folder').value);render();$('catDlg').close();
 };
+function closeMenus(){document.querySelectorAll('.menu').forEach(m=>m.hidden=true)}
+document.addEventListener('click',e=>{if(!e.target.closest('.menu,[data-menu]'))closeMenus()});
+function reminder(){
+  const last=load('backupAt',0),days=Math.floor((Date.now()-last)/864e5);
+  $('remind').hidden=!items.length||load('snooze','')===today()||(last&&days<7);
+  $('remindText').textContent=last?`💾 백업한 지 ${days}일 됐어요`:'💾 아직 백업한 적이 없어요';
+}
+async function backup(){
+  const data=JSON.stringify({items,names,photos,folders:preset,icons,api:$('api').value});
+  const name=`expiry-backup-${today()}.json`,file=new File([data],name,{type:'application/json'});
+  try{
+    if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});
+    else download(name,data,'application/json');
+  }catch(e){if(e.name==='AbortError')return;download(name,data,'application/json')}
+  save('backupAt',Date.now());reminder();
+}
+$('remindGo').onclick=backup;
+$('remindLater').onclick=()=>{save('snooze',today());reminder()};
 function render(){
-  showSame();
+  showSame();reminder();
   const folders=allF(),f=folders.includes($('filter').value)?$('filter').value:'';
   fill($('folder').value);
   $('filter').innerHTML='<option value="">전체 카테고리</option>'+folders.map(x=>`<option value="${esc(x)}">${esc(ic(x))} ${esc(x)}</option>`).join('');
@@ -285,6 +343,8 @@ $('photoDlg').onclick=e=>{if(e.target===$('photoDlg')||e.target===$('big'))$('ph
 $('view').onclick=e=>{
   if(e.target.tagName==='IMG'){$('big').src=e.target.src;$('bigName').textContent=e.target.closest('.item').querySelector('b').textContent;return $('photoDlg').showModal()}
   const d=e.target.closest('button')?.dataset; if(!d)return;
+  if(d.menu){const m=e.target.closest('.item').querySelector('.menu'),was=m.hidden;closeMenus();m.hidden=!was;return}
+  closeMenus();
   if(d.bar)return showBar(d.bar);
   const hit=items.find(i=>i.id==(d.ok||d.undo||d.id));
   if(hit){
@@ -297,7 +357,7 @@ $('view').onclick=e=>{
     tab('reg');const i=items.find(i=>i.id==d.edit);scanned=false;editing=i.id;shot=auto='';
     for(const k of ['code','name','date','memo'])$(k).value=i[k];
     $('qty').value=i.qty??1;
-    fill(i.folder);$('pin').checked=pin===i.folder;$('photo').value='';
+    fill(i.folder);$('photo').value='';
     $('preview').src=photos[i.code||'id'+i.id]||'';$('preview').hidden=!photos[i.code||'id'+i.id];
     $('submit').textContent='수정 저장';$('cancel').hidden=false;$('form').scrollIntoView();return;
   }
@@ -319,7 +379,7 @@ $('segOn').onclick=()=>{box=false;due='';render()};$('segDone').onclick=()=>{box
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else render()});
 $('tReg').onclick=()=>tab('reg');$('vList').onclick=()=>tab('list');$('vCal').onclick=()=>tab('cal');$('filter').onchange=render;
 $('api').value=load('api','');$('api').onchange=e=>save('api',e.target.value.trim());
-$('exp').onclick=()=>download('expiry-backup.json',JSON.stringify({items,names,photos,folders:preset,icons}),'application/json');
+$('exp').onclick=backup;
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
   try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.items))throw 0;
@@ -330,8 +390,9 @@ $('file').onchange=async e=>{
     save('items',items);save('names',names);save('folders',preset);render();alert('가져왔어요.');e.target.value='';return;
   }
   if(!confirm('지금 데이터를 백업 내용으로 바꿀까요?'))return;
-  items=d.items;names=d.names||{};preset=d.folders||preset;save('folders',preset);icons=d.icons||icons;save('icons',icons);save('items',items);save('names',names);for(const[k,v]of Object.entries(d.photos||{}))await putPhoto(k,v);preview();render()}catch{alert('백업 파일이 아니에요.')}
+  items=d.items;names=d.names||{};if(d.api){save('api',d.api);$('api').value=d.api}preset=d.folders||preset;save('folders',preset);icons=d.icons||icons;save('icons',icons);save('items',items);save('names',names);for(const[k,v]of Object.entries(d.photos||{}))await putPhoto(k,v);preview();render()}catch{alert('백업 파일이 아니에요.')}
 };
 $('upd').onclick=async()=>{try{await fetch(location.href,{cache:'reload'});location.reload()}catch{alert('인터넷 연결을 확인해 주세요.')}};
-fill(pin);$('pin').checked=!!pin;tab('list');loadPhotos();
+if([11,0,1].includes(new Date().getMonth()))document.body.classList.add('winter');
+fill(pin);tab('list');loadPhotos();
 </script></body></html>
