@@ -21,6 +21,7 @@ button.p{background:var(--main);border-color:var(--main);color:#fff;font-weight:
 </style></head><body>
 <button class="p" id="scan">바코드 스캔</button>
 <video id="video" autoplay playsinline muted hidden></video>
+<div id="status" role="status">v7</div>
 <label>스캔이 안 되면: 바코드 사진 찍기<input id="shotCode" type="file" accept="image/*" capture="environment"></label>
 <form id="form">
 <input id="code" inputmode="numeric" placeholder="바코드 (직접 입력 가능)">
@@ -100,10 +101,15 @@ $('scan').onclick=async()=>{
     const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
     if(v.hidden)return st.getTracks().forEach(t=>t.stop());
     ctl=st;v.srcObject=st;await v.play();
-    let fails=0;
+    let fails=0,n=0;const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+    $('status').textContent='인식 엔진 불러오는 중…';
     while(ctl===st){
-      try{const r=await det.detect(v);if(ctl!==st)break;if(r.length)return found(r[0].rawValue);fails=0}
-      catch(e){if(++fails>20)throw e}
+      try{
+        if(!v.videoWidth){await new Promise(ok=>setTimeout(ok,150));continue}
+        cv.width=v.videoWidth;cv.height=v.videoHeight;cx.drawImage(v,0,0);
+        const r=await det.detect(cv);
+        $('status').textContent=`찾는 중… ${++n}회 (${cv.width}×${cv.height})`;if(ctl!==st)break;if(r.length)return found(r[0].rawValue);fails=0}
+      catch(e){$('status').textContent='오류: '+(e.message||e.name);if(++fails>20)throw e}
       await new Promise(ok=>setTimeout(ok,150));
     }
   }catch(e){stop();alert('스캔을 시작할 수 없어요: '+(e.message||e.name))}
