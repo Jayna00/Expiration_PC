@@ -21,7 +21,7 @@ video{max-height:50vh;object-fit:cover}.row{display:flex;gap:8px}input[type=date
 </style></head><body>
 <button class="p" id="scan">바코드 스캔</button>
 <video id="video" autoplay playsinline muted hidden></video>
-<div id="status" role="status">v13</div>
+<div id="status" role="status">v14</div>
 <label>스캔이 안 되면: 바코드 사진 찍기<input id="shotCode" type="file" accept="image/*" capture="environment"></label>
 <form id="form">
 <input id="code" inputmode="numeric" placeholder="바코드 (직접 입력 가능)">
@@ -169,6 +169,42 @@ function showBar(c){
   try{if(!draw(f))draw('CODE128');$('dlg').showModal()}catch{alert('바코드를 그릴 수 없어요.')}
 }
 $('closeDlg').onclick=()=>$('dlg').close();
+let preset=load('folders',['쇼케이스','실온빵','온장고','저회전(기타)','워크인','냉동']),pin=load('pin',''),editing=null;
+const allF=()=>[...new Set([...preset,...items.map(i=>i.folder)])];
+function fill(v){
+  $('folder').innerHTML=allF().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  if(v&&allF().includes(v))$('folder').value=v;
+}
+function clearForm(){
+  const keep=pin;
+  $('form').reset();editing=null;shot=auto='';preview();fill(keep);$('pin').checked=!!pin;
+  $('submit').textContent='저장';$('cancel').hidden=true;
+}
+function setPin(){pin=$('pin').checked?$('folder').value:'';save('pin',pin)}
+$('pin').onchange=setPin;
+$('folder').onchange=()=>{if(!editing)setPin()};
+$('cancel').onclick=clearForm;
+$('addF').onclick=()=>{
+  const n=(prompt('새 카테고리 이름')||'').trim();if(!n)return;
+  if(!preset.includes(n))preset.push(n);
+  save('folders',preset);fill(n);setPin();render();
+};
+$('renF').onclick=()=>{
+  const o=$('folder').value,n=(prompt('새 이름',o)||'').trim();if(!n||n===o)return;
+  if(allF().includes(n))return alert('이미 있는 이름이에요.');
+  preset=allF().map(x=>x===o?n:x);
+  items.forEach(i=>{if(i.folder===o)i.folder=n});
+  if(pin===o){pin=n;save('pin',pin)}
+  const f=$('filter').value;
+  save('folders',preset);save('items',items);fill(n);render();
+  if(f===o){$('filter').value=n;render()}
+};
+$('delF').onclick=()=>{
+  const n=$('folder').value;
+  if(items.some(i=>i.folder===n))return alert('상품이 들어 있는 카테고리예요. 상품을 옮기거나 지운 뒤 삭제하세요.');
+  if(!confirm(n+' 카테고리를 삭제할까요?'))return;
+  preset=preset.filter(x=>x!==n);save('folders',preset);fill();setPin();render();
+};
 function render(){
   showSame();
   const folders=allF(),f=folders.includes($('filter').value)?$('filter').value:'';
