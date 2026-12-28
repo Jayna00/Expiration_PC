@@ -10,7 +10,7 @@
 input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;margin:4px 0}
 button.p{background:var(--main);border-color:var(--main);color:#fff;font-weight:600}
 #scan{border-bottom:5px solid var(--lime)}#vList,#vCal{border-color:var(--main);border-bottom:3px solid var(--lime)}
-video{max-height:50vh;object-fit:cover}.row{display:flex;gap:8px}input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px}video{width:100%;border-radius:12px}
+video{max-height:50vh;object-fit:cover}.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px}video{width:100%;border-radius:12px}
 .item{background:var(--card);border-left:5px solid var(--lime);border-radius:8px;padding:10px 12px;margin:8px 0}
 .soon{border-color:var(--warn)}.over{border-color:var(--bad)}.item small{display:block;opacity:.7}
 .item button{width:auto;padding:4px 10px;font-size:13px;margin-right:6px}
@@ -21,7 +21,7 @@ video{max-height:50vh;object-fit:cover}.row{display:flex;gap:8px}input[type=date
 </style></head><body>
 <button class="p" id="scan">바코드 스캔</button>
 <video id="video" autoplay playsinline muted hidden></video>
-<div id="status" role="status">v15</div>
+<div id="status" role="status">v16</div>
 <label>스캔이 안 되면: 바코드 사진 찍기<input id="shotCode" type="file" accept="image/*" capture="environment"></label>
 <form id="form">
 <input id="code" inputmode="numeric" placeholder="바코드 (직접 입력 가능)">
@@ -30,7 +30,7 @@ video{max-height:50vh;object-fit:cover}.row{display:flex;gap:8px}input[type=date
 <label>소비기한<input id="date" type="date" lang="ko-KR" required></label>
 <label>개수<input id="qty" type="number" inputmode="numeric" min="0" value="1"></label>
 <input id="memo" placeholder="메모">
-<div class="row"><select id="folder" aria-label="카테고리"></select></div><details><summary>편집</summary><div class="row"><button type="button" id="addF">새로 만들기</button><button type="button" id="renF">이름 수정</button><button type="button" id="delF">삭제</button></div></details>
+<div class="row"><select id="folder" aria-label="카테고리"></select></div><details><summary>편집</summary><div class="row"><button type="button" id="addF">새로 만들기</button><button type="button" id="renF">이름 수정</button><button type="button" id="icoF">아이콘 변경</button><button type="button" id="delF">삭제</button></div></details>
 <label><input type="checkbox" id="pin" style="width:auto"> 이 카테고리 고정</label>
 <button class="p" id="submit">저장</button><button type="button" id="cancel" hidden>수정 취소</button></form>
 <div id="same"></div>
@@ -160,7 +160,7 @@ function card(i){
   const days=Math.round((new Date(i.date)-new Date(ymd(new Date())))/864e5);
   const pic=photos[i.code||'id'+i.id];
   return `<div class="item ${days<0?'over':days<=3?'soon':''}">${pic?`<img src="${esc(pic)}" alt="">`:''}<div class="info"><b>${esc(i.name)}</b>
-  <small>${esc(kdate(i.date))} (${days<0?-days+'일 지남':days?'D-'+days:'오늘'})</small><small>${esc(i.folder)} / ${esc(i.qty??1)}개</small><small>${esc(i.memo)}</small>
+  <small>${esc(kdate(i.date))} (${days<0?-days+'일 지남':days?'D-'+days:'오늘'})</small><small>${esc(ic(i.folder))} ${esc(i.folder)} / ${esc(i.qty??1)}개</small><small>${esc(i.memo)}</small>
   ${i.code?`<button class="bar" data-bar="${esc(i.code)}">${esc(i.code)}</button>`:''}
   <button data-ics="${+i.id}">캘린더에 추가</button><button data-edit="${+i.id}">수정</button><button data-del="${+i.id}">삭제</button></div></div>`;
 }
@@ -171,9 +171,12 @@ function showBar(c){
 }
 $('closeDlg').onclick=()=>$('dlg').close();
 let preset=load('folders',['쇼케이스','실온빵','온장고','저회전(기타)','워크인','냉동']),pin=load('pin',''),editing=null;
+let icons=load('icons',{});
+const base={'쇼케이스':'🧊','실온빵':'🍞','온장고':'♨️','저회전(기타)':'🐢','워크인':'🥤','냉동':'❄️','생활용품':'🧴','미분류':'📦'};
+const ic=n=>icons[n]||base[n]||'📁';
 const allF=()=>[...new Set([...preset,...items.map(i=>i.folder)])];
 function fill(v){
-  $('folder').innerHTML=allF().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  $('folder').innerHTML=allF().map(x=>`<option value="${esc(x)}">${esc(ic(x))} ${esc(x)}</option>`).join('');
   if(v&&allF().includes(v))$('folder').value=v;
 }
 function clearForm(){
@@ -193,12 +196,17 @@ $('addF').onclick=()=>{
 $('renF').onclick=()=>{
   const o=$('folder').value,n=(prompt('새 이름',o)||'').trim();if(!n||n===o)return;
   if(allF().includes(n))return alert('이미 있는 이름이에요.');
+  icons[n]=ic(o);delete icons[o];save('icons',icons);
   preset=allF().map(x=>x===o?n:x);
   items.forEach(i=>{if(i.folder===o)i.folder=n});
   if(pin===o){pin=n;save('pin',pin)}
   const f=$('filter').value;
   save('folders',preset);save('items',items);fill(n);render();
   if(f===o){$('filter').value=n;render()}
+};
+$('icoF').onclick=()=>{
+  const n=$('folder').value,v=(prompt('이모티콘 하나를 입력하세요',ic(n))||'').trim();if(!v)return;
+  icons[n]=v;save('icons',icons);render();
 };
 $('delF').onclick=()=>{
   const n=$('folder').value;
@@ -210,7 +218,7 @@ function render(){
   showSame();
   const folders=allF(),f=folders.includes($('filter').value)?$('filter').value:'';
   fill($('folder').value);
-  $('filter').innerHTML='<option value="">전체 카테고리</option>'+folders.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  $('filter').innerHTML='<option value="">전체 카테고리</option>'+folders.map(x=>`<option value="${esc(x)}">${esc(ic(x))} ${esc(x)}</option>`).join('');
   $('filter').value=f;
   const q=$('search').value.replace(/\s/g,'').toLowerCase();
   const list=items.filter(i=>(!f||i.folder===f)&&(!q||`${i.name}${i.code}${i.memo}`.replace(/\s/g,'').toLowerCase().includes(q))).sort((a,b)=>a.date.localeCompare(b.date));
@@ -250,7 +258,7 @@ $('find').onclick=()=>{const q=$('search');q.hidden=!q.hidden;if(q.hidden){q.val
 $('search').oninput=()=>{if($('search').value)mode='list';render()};
 $('vList').onclick=()=>{mode='list';render()};$('vCal').onclick=()=>{mode='cal';render()};$('filter').onchange=render;
 $('api').value=load('api','');$('api').onchange=e=>save('api',e.target.value.trim());
-$('exp').onclick=()=>download('expiry-backup.json',JSON.stringify({items,names,photos,folders:preset}),'application/json');
+$('exp').onclick=()=>download('expiry-backup.json',JSON.stringify({items,names,photos,folders:preset,icons}),'application/json');
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
   try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.items))throw 0;
@@ -261,7 +269,7 @@ $('file').onchange=async e=>{
     save('items',items);save('names',names);save('folders',preset);render();alert('가져왔어요.');e.target.value='';return;
   }
   if(!confirm('지금 데이터를 백업 내용으로 바꿀까요?'))return;
-  items=d.items;names=d.names||{};preset=d.folders||preset;save('folders',preset);save('items',items);save('names',names);for(const[k,v]of Object.entries(d.photos||{}))await putPhoto(k,v);preview();render()}catch{alert('백업 파일이 아니에요.')}
+  items=d.items;names=d.names||{};preset=d.folders||preset;save('folders',preset);icons=d.icons||icons;save('icons',icons);save('items',items);save('names',names);for(const[k,v]of Object.entries(d.photos||{}))await putPhoto(k,v);preview();render()}catch{alert('백업 파일이 아니에요.')}
 };
 $('upd').onclick=async()=>{try{await fetch(location.href,{cache:'reload'});location.reload()}catch{alert('인터넷 연결을 확인해 주세요.')}};
 fill(pin);$('pin').checked=!!pin;render();loadPhotos();
