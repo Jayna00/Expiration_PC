@@ -20,7 +20,8 @@ button.p{background:var(--main);border-color:var(--main);color:#fff;font-weight:
 .cal i{display:block;font-style:normal;font-size:11px;color:var(--warn)}
 </style></head><body>
 <button class="p" id="scan">바코드 스캔</button>
-<video id="video" playsinline muted hidden></video>
+<video id="video" autoplay playsinline muted hidden></video>
+<label>스캔이 안 되면: 바코드 사진 찍기<input id="shotCode" type="file" accept="image/*" capture="environment"></label>
 <form id="form">
 <input id="code" inputmode="numeric" placeholder="바코드 (직접 입력 가능)">
 <input id="name" placeholder="상품명" required>
@@ -38,7 +39,7 @@ button.p{background:var(--main);border-color:var(--main);color:#fff;font-weight:
 <input id="api" placeholder="Worker 주소 (https://….workers.dev)">
 <div class="row"><button id="exp">백업 저장</button><button id="imp">백업 불러오기</button></div>
 <input id="file" type="file" accept=".json" hidden></details>
-<script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/barcode-detector@3/dist/iife/ponyfill.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -87,17 +88,31 @@ async function lookup(code){
     $('name').placeholder=d.name?'상품명':'없는 상품이에요. 직접 입력';
   }catch{$('name').placeholder='조회 실패. 직접 입력'}
 }
-function stop(){ctl?.stop();ctl=null;$('video').hidden=true;$('scan').textContent='바코드 스캔'}
+const detector=()=>new BarcodeDetectionAPI.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','itf']});
+function stop(){ctl?.getTracks().forEach(t=>t.stop());ctl=null;$('video').hidden=true;$('scan').textContent='바코드 스캔'}
+function found(v){stop();$('code').value=v;navigator.vibrate?.(80);lookup(v)}
 $('scan').onclick=async()=>{
   if(!$('video').hidden)return stop();
   if(editing)clearForm();
-  $('video').hidden=false;$('scan').textContent='스캔 닫기';
+  const v=$('video');v.hidden=false;$('scan').textContent='스캔 닫기';
   try{
-    const c=await new ZXingBrowser.BrowserMultiFormatReader().decodeFromConstraints(
-      {video:{facingMode:'environment'}},$('video'),(r,e,c)=>{
-        if(!r)return; ctl=c;stop();$('code').value=r.getText();lookup(r.getText())});
-    if($('video').hidden)c.stop();else ctl=c;
-  }catch{stop();alert('카메라를 열 수 없어요. 권한을 확인하세요.')}
+    const det=detector();
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    if(v.hidden)return st.getTracks().forEach(t=>t.stop());
+    ctl=st;v.srcObject=st;await v.play();
+    let fails=0;
+    while(ctl===st){
+      try{const r=await det.detect(v);if(ctl!==st)break;if(r.length)return found(r[0].rawValue);fails=0}
+      catch(e){if(++fails>20)throw e}
+      await new Promise(ok=>setTimeout(ok,150));
+    }
+  }catch(e){stop();alert('스캔을 시작할 수 없어요: '+(e.message||e.name))}
+};
+$('shotCode').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;stop();
+  try{const r=await detector().detect(f);if(r.length){if(editing)clearForm();found(r[0].rawValue)}else alert('바코드를 못 찾았어요. 밝은 곳에서 크게 다시 찍어 주세요.')}
+  catch(err){alert('인식 실패: '+(err.message||err.name))}
+  e.target.value='';
 };
 $('code').onchange=e=>lookup(e.target.value.trim());
 $('form').onsubmit=e=>{
