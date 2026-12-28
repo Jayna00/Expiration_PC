@@ -9,8 +9,8 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 16px 40px}
 input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;margin:4px 0}
 button.p{background:var(--main);border-color:var(--main);color:#fff;font-weight:600}
-#scan{border-bottom:5px solid var(--lime)}#vList,#vCal{border-color:var(--main);border-bottom:3px solid var(--lime)}
-video{max-height:50vh;object-fit:cover}.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px}video{width:100%;border-radius:12px}
+#scan{position:fixed;z-index:5;left:16px;right:16px;width:auto;bottom:calc(env(safe-area-inset-bottom) + 62px);margin:0;padding:14px;font-size:18px;border-bottom:5px solid var(--lime);box-shadow:0 4px 14px #0006}body{padding-bottom:calc(env(safe-area-inset-bottom) + 140px)!important}
+video{max-height:50vh;object-fit:cover}.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}.row>select{flex:1;width:auto;min-width:0}input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px}video{width:100%;border-radius:12px}
 .item{background:var(--card);border-left:5px solid var(--lime);border-radius:8px;padding:10px 12px;margin:8px 0}
 .soon{border-color:var(--warn)}.over{border-color:var(--bad)}.item small{display:block;opacity:.7}
 .item button{width:auto;padding:4px 10px;font-size:13px;margin-right:6px}
@@ -18,10 +18,15 @@ video{max-height:50vh;object-fit:cover}.row{display:flex;gap:8px;flex-wrap:wrap}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
 .cal button{padding:8px 0;margin:0;min-height:48px}.cal button.on{border:2px solid var(--main)}
 .cal i{display:block;font-style:normal;font-size:11px;color:var(--warn)}
+nav{position:fixed;z-index:4;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:4px 8px calc(env(safe-area-inset-bottom) + 4px)}nav button{border:0;background:none;margin:0;opacity:.6}nav button.on{opacity:1;color:var(--lime);font-weight:700}
+body[data-tab=reg] #listPane,body:not([data-tab=reg]) #regPane,body[data-tab=cal] #listTop{display:none}
+#summary{display:flex;gap:8px}#summary button{flex:1;border-width:2px;padding:6px}#summary b{display:block;font-size:26px}#summary button.on,#seg button.on{background:var(--main);color:#fff}#summary button.on b{color:#fff!important}
+.item.done{filter:grayscale(1);opacity:.5}.item button.ok{background:var(--lime);border-color:var(--lime);color:#17101f;font-weight:700;padding:6px 14px}.item .qty button{font-size:16px;min-width:34px;margin:0 6px}
 </style></head><body>
 <button class="p" id="scan">바코드 스캔</button>
+<div id="regPane">
 <video id="video" autoplay playsinline muted hidden></video>
-<div id="status" role="status">v16</div>
+<div id="status" role="status">v18</div>
 <label>스캔이 안 되면: 바코드 사진 찍기<input id="shotCode" type="file" accept="image/*" capture="environment"></label>
 <form id="form">
 <input id="code" inputmode="numeric" placeholder="바코드 (직접 입력 가능)">
@@ -34,16 +39,19 @@ video{max-height:50vh;object-fit:cover}.row{display:flex;gap:8px;flex-wrap:wrap}
 <label><input type="checkbox" id="pin" style="width:auto"> 이 카테고리 고정</label>
 <button class="p" id="submit">저장</button><button type="button" id="cancel" hidden>수정 취소</button></form>
 <div id="same"></div>
-<div class="row"><button id="vList">목록</button><button id="vCal">달력</button></div>
-<div class="row"><select id="filter"></select><button type="button" id="find" aria-label="검색" style="width:52px;flex:none">🔍</button></div>
-<input id="search" type="search" placeholder="상품명, 바코드, 메모 검색" aria-label="검색어" hidden>
-<div id="view"></div>
-<dialog id="dlg"><svg id="barsvg"></svg><button type="button" id="closeDlg">닫기</button></dialog>
 <details><summary>설정 · 백업</summary>
 <input id="api" placeholder="Worker 주소 (https://….workers.dev)">
 <div class="row"><button id="exp">백업 저장</button><button id="imp">백업 불러오기</button></div>
 <input id="file" type="file" accept=".json" hidden>
 <button id="upd" type="button">최신 버전 불러오기</button></details>
+</div>
+<div id="listPane"><div id="listTop"><div id="summary"></div><div class="row" id="seg"><button type="button" id="segOn">진행 중</button><button type="button" id="segDone">완료함</button></div></div>
+<div class="row"><select id="filter"></select><button type="button" id="find" aria-label="검색" style="width:52px;flex:none">🔍</button></div>
+<input id="search" type="search" placeholder="상품명, 바코드, 메모 검색" aria-label="검색어" hidden>
+<div id="view"></div>
+<dialog id="dlg"><svg id="barsvg"></svg><button type="button" id="closeDlg">닫기</button></dialog>
+</div>
+<nav><button type="button" id="tReg">➕ 등록</button><button type="button" id="vList">📋 목록</button><button type="button" id="vCal">📅 달력</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.15/dist/index.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3/dist/iife/ponyfill.min.js"></script>
@@ -51,7 +59,7 @@ video{max-height:50vh;object-fit:cover}.row{display:flex;gap:8px;flex-wrap:wrap}
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('저장 실패')}};
-let items=load('items',[]),names=load('names',{}),mode='list',month=new Date(),pick='',ctl=null;
+let items=load('items',[]),names=load('names',{}),mode='list',month=new Date(),pick='',ctl=null,due='',box=false,scanned=false;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 
@@ -76,7 +84,7 @@ $('photo').onchange=async e=>{
   }catch{alert('사진을 읽지 못했어요.')}
 };
 function showSame(){
-  const c=$('code').value.trim(),l=c?items.filter(i=>i.code===c).sort((a,b)=>a.date.localeCompare(b.date)):[];
+  const c=$('code').value.trim(),l=c?items.filter(i=>i.code===c&&shown(i)).sort((a,b)=>!!a.done-!!b.done||a.date.localeCompare(b.date)):[];
   $('same').innerHTML=l.length?`<h3>이 상품의 저장된 소비기한 ${l.length}건</h3>`+l.map(card).join(''):'';
 }
 async function lookup(code){
@@ -109,11 +117,18 @@ async function read(src,w,h,part){
   return '';
 }
 function stop(){ctl?.getTracks().forEach(t=>t.stop());ctl=null;$('video').hidden=true;$('scan').textContent='바코드 스캔'}
-function found(v){stop();$('code').value=v;navigator.vibrate?.(80);lookup(v)}
-$('scan').onclick=async()=>{
-  if(!$('video').hidden)return stop();
+function found(v){stop();scanned=true;$('code').value=v;navigator.vibrate?.(80);lookup(v);$('form').scrollIntoView({behavior:'smooth'})}
+function tab(t){
+  if(t!=='reg'){stop();mode=t}
+  document.body.dataset.tab=t;
+  for(const[id,k]of[['tReg','reg'],['vList','list'],['vCal','cal']])$(id).className=k===t?'on':'';
+  window.scrollTo(0,0);render();
+}
+$('scan').onclick=()=>$('video').hidden?startScan():stop();
+async function startScan(){
   if(editing)clearForm();
-  const v=$('video');v.hidden=false;$('scan').textContent='스캔 닫기';
+  tab('reg');
+  const v=$('video');v.hidden=false;$('scan').textContent='스캔 닫기';v.scrollIntoView({block:'start'});
   try{
     const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
     if(v.hidden)return st.getTracks().forEach(t=>t.stop());
@@ -146,23 +161,29 @@ $('shotCode').onchange=async e=>{
 $('code').onchange=e=>lookup(e.target.value.trim());
 $('form').onsubmit=e=>{
   e.preventDefault();
-  const old=items.find(i=>i.id===editing);
+  const old=items.find(i=>i.id===editing),again=scanned&&!old;
   const it={id:old?old.id:Date.now(),code:$('code').value.trim(),name:$('name').value.trim(),date:$('date').value,memo:$('memo').value,qty:$('qty').value===''?1:+$('qty').value,folder:$('folder').value||'기타'};
+  if(old?.done)it.done=old.done;
   if(it.code)names[it.code]=it.name;
   const key=it.code||'id'+it.id,pic=shot||(old&&!photos[key]&&photos[old.code||'id'+old.id]);
   if(pic)putPhoto(key,pic);
   if(old)items[items.indexOf(old)]=it;else items.push(it);
   save('items',items);save('names',names);
   clearForm();render();
+  $('status').textContent='저장했어요: '+it.name;
+  if(again)startScan();
 };
 const kdate=s=>{const[y,m,d]=s.split('-').map(Number);return `${y}년 ${m}월 ${d}일 (${'일월화수목금토'[new Date(y,m-1,d).getDay()]})`};
+const today=()=>ymd(new Date());
+const left=i=>Math.round((new Date(i.date)-new Date(today()))/864e5);
+const shown=i=>!i.done||i.done===today();
 function card(i){
-  const days=Math.round((new Date(i.date)-new Date(ymd(new Date())))/864e5);
-  const pic=photos[i.code||'id'+i.id];
-  return `<div class="item ${days<0?'over':days<=3?'soon':''}">${pic?`<img src="${esc(pic)}" alt="">`:''}<div class="info"><b>${esc(i.name)}</b>
-  <small>${esc(kdate(i.date))} (${days<0?-days+'일 지남':days?'D-'+days:'오늘'})</small><small>${esc(ic(i.folder))} ${esc(i.folder)} / ${esc(i.qty??1)}개</small><small>${esc(i.memo)}</small>
-  ${i.code?`<button class="bar" data-bar="${esc(i.code)}">${esc(i.code)}</button>`:''}
-  <button data-ics="${+i.id}">캘린더에 추가</button><button data-edit="${+i.id}">수정</button><button data-del="${+i.id}">삭제</button></div></div>`;
+  const days=left(i),pic=photos[i.code||'id'+i.id],n=i.qty??1,id=+i.id;
+  const buttons=i.done?`<button class="ok" data-undo="${id}">↩ 되돌리기</button><button data-del="${id}">삭제</button>`
+    :`<div class="qty"><button data-q="-1" data-id="${id}" aria-label="개수 줄이기">−</button>${esc(n)}개<button data-q="1" data-id="${id}" aria-label="개수 늘리기">+</button></div><button class="ok" data-ok="${id}">✓ 완료</button><button data-ics="${id}">캘린더에 추가</button><button data-edit="${id}">수정</button><button data-del="${id}">삭제</button>`;
+  return `<div class="item ${i.done?'done':days<0?'over':days<=3?'soon':''}">${pic?`<img src="${esc(pic)}" alt="">`:''}<div class="info"><b>${esc(i.name)}</b>
+  <small>${esc(kdate(i.date))} (${days<0?-days+'일 지남':days?'D-'+days:'오늘'})</small><small>${esc(ic(i.folder))} ${esc(i.folder)}${i.done?' / '+esc(n)+'개':''}</small><small>${esc(i.memo)}</small>
+  ${i.code?`<button class="bar" data-bar="${esc(i.code)}">${esc(i.code)}</button>`:''}${buttons}</div></div>`;
 }
 function showBar(c){
   const f={13:'EAN13',8:'EAN8',12:'UPC'}[c.length]||'CODE128';
@@ -181,7 +202,7 @@ function fill(v){
 }
 function clearForm(){
   const keep=pin;
-  $('form').reset();editing=null;shot=auto='';preview();fill(keep);$('pin').checked=!!pin;
+  $('form').reset();editing=null;scanned=false;shot=auto='';preview();fill(keep);$('pin').checked=!!pin;
   $('submit').textContent='저장';$('cancel').hidden=true;
 }
 function setPin(){pin=$('pin').checked?$('folder').value:'';save('pin',pin)}
@@ -210,7 +231,7 @@ $('icoF').onclick=()=>{
 };
 $('delF').onclick=()=>{
   const n=$('folder').value;
-  if(items.some(i=>i.folder===n))return alert('상품이 들어 있는 카테고리예요. 상품을 옮기거나 지운 뒤 삭제하세요.');
+  if(items.some(i=>i.folder===n))return alert('상품이 들어 있는 카테고리예요(완료함 포함). 상품을 옮기거나 지운 뒤 삭제하세요.');
   if(!confirm(n+' 카테고리를 삭제할까요?'))return;
   preset=preset.filter(x=>x!==n);save('folders',preset);fill();setPin();render();
 };
@@ -221,22 +242,42 @@ function render(){
   $('filter').innerHTML='<option value="">전체 카테고리</option>'+folders.map(x=>`<option value="${esc(x)}">${esc(ic(x))} ${esc(x)}</option>`).join('');
   $('filter').value=f;
   const q=$('search').value.replace(/\s/g,'').toLowerCase();
-  const list=items.filter(i=>(!f||i.folder===f)&&(!q||`${i.name}${i.code}${i.memo}`.replace(/\s/g,'').toLowerCase().includes(q))).sort((a,b)=>a.date.localeCompare(b.date));
-  if(mode==='list'){$('view').innerHTML=list.map(card).join('')||`<p>${q?'검색 결과가 없어요.':'아직 저장한 상품이 없어요.'}</p>`;return}
+  const match=items.filter(i=>(!f||i.folder===f)&&(!q||`${i.name}${i.code}${i.memo}`.replace(/\s/g,'').toLowerCase().includes(q))).sort((a,b)=>a.date.localeCompare(b.date));
+  const active=match.filter(i=>!i.done),todayDone=match.filter(i=>i.done===today());
+  const kinds={over:['지남','--bad',i=>left(i)<0],today:['오늘','--warn',i=>left(i)===0],tomorrow:['내일','--lime',i=>left(i)===1]};
+  $('summary').innerHTML=Object.entries(kinds).map(([k,[t,c,test]])=>`<button type="button" data-due="${k}" class="${due===k?'on':''}" style="border-color:var(${c})"><b style="color:var(${c})">${items.filter(i=>!i.done&&test(i)).length}</b>${t}</button>`).join('');
+  $('segOn').className=box?'':'on';$('segDone').className=box?'on':'';
+  const none=t=>`<p>${q?'검색 결과가 없어요.':t}</p>`;
+  if(mode==='list'){
+    if(box){
+      const done=match.filter(i=>i.done).sort((a,b)=>b.done.localeCompare(a.done));
+      let last='';
+      $('view').innerHTML=done.map(i=>{const h=i.done===last?'':`<h3>${esc(kdate(last=i.done))} 처리</h3>`;return h+card(i)}).join('')||none('완료한 상품이 없어요.');
+    }else if(due)$('view').innerHTML=active.filter(kinds[due][2]).map(card).join('')||none('해당하는 상품이 없어요.');
+    else $('view').innerHTML=[...active,...todayDone].map(card).join('')||none('진행 중인 상품이 없어요.');
+    return;
+  }
   const y=month.getFullYear(),m=month.getMonth();
   let h=`<div class="row"><button data-m="-1">이전</button><button>${y}년 ${m+1}월</button><button data-m="1">다음</button></div><div class="cal">`;
   h+=[...'일월화수목금토'].map(d=>`<span>${d}</span>`).join('')+'<span></span>'.repeat(new Date(y,m,1).getDay());
   for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
-    const k=ymd(new Date(y,m,d)),n=list.filter(i=>i.date===k).length;
+    const k=ymd(new Date(y,m,d)),n=active.filter(i=>i.date===k).length;
     h+=`<button data-d="${k}" class="${k===pick?'on':''}">${d}<i>${n?n+'개':'&nbsp;'}</i></button>`;
   }
-  $('view').innerHTML=h+'</div>'+list.filter(i=>i.date===pick).map(card).join('');
+  $('view').innerHTML=h+'</div>'+[...active,...todayDone].filter(i=>i.date===pick).map(card).join('');
 }
 $('view').onclick=e=>{
   const d=e.target.closest('button')?.dataset; if(!d)return;
   if(d.bar)return showBar(d.bar);
+  const hit=items.find(i=>i.id==(d.ok||d.undo||d.id));
+  if(hit){
+    if(d.ok)hit.done=today();
+    if(d.undo)delete hit.done;
+    if(d.q)hit.qty=Math.max(1,(hit.qty??1)+ +d.q);
+    save('items',items);if(editing===hit.id)clearForm();
+  }
   if(d.edit){
-    stop();const i=items.find(i=>i.id==d.edit);editing=i.id;shot=auto='';
+    tab('reg');const i=items.find(i=>i.id==d.edit);scanned=false;editing=i.id;shot=auto='';
     for(const k of ['code','name','date','memo'])$(k).value=i[k];
     $('qty').value=i.qty??1;
     fill(i.folder);$('pin').checked=pin===i.folder;$('photo').value='';
@@ -255,8 +296,11 @@ $('view').onclick=e=>{
 $('same').onclick=$('view').onclick;
 function download(n,t,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type}));a.download=n;a.click()}
 $('find').onclick=()=>{const q=$('search');q.hidden=!q.hidden;if(q.hidden){q.value='';render()}else q.focus()};
-$('search').oninput=()=>{if($('search').value)mode='list';render()};
-$('vList').onclick=()=>{mode='list';render()};$('vCal').onclick=()=>{mode='cal';render()};$('filter').onchange=render;
+$('search').oninput=()=>{due='';render()};
+$('summary').onclick=e=>{const k=e.target.closest('button')?.dataset.due;if(!k)return;due=due===k?'':k;box=false;$('filter').value='';$('search').value='';$('search').hidden=true;render()};
+$('segOn').onclick=()=>{box=false;due='';render()};$('segDone').onclick=()=>{box=true;due='';render()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else render()});
+$('tReg').onclick=()=>tab('reg');$('vList').onclick=()=>tab('list');$('vCal').onclick=()=>tab('cal');$('filter').onchange=render;
 $('api').value=load('api','');$('api').onchange=e=>save('api',e.target.value.trim());
 $('exp').onclick=()=>download('expiry-backup.json',JSON.stringify({items,names,photos,folders:preset,icons}),'application/json');
 $('imp').onclick=()=>$('file').click();
@@ -272,5 +316,5 @@ $('file').onchange=async e=>{
   items=d.items;names=d.names||{};preset=d.folders||preset;save('folders',preset);icons=d.icons||icons;save('icons',icons);save('items',items);save('names',names);for(const[k,v]of Object.entries(d.photos||{}))await putPhoto(k,v);preview();render()}catch{alert('백업 파일이 아니에요.')}
 };
 $('upd').onclick=async()=>{try{await fetch(location.href,{cache:'reload'});location.reload()}catch{alert('인터넷 연결을 확인해 주세요.')}};
-fill(pin);$('pin').checked=!!pin;render();loadPhotos();
+fill(pin);$('pin').checked=!!pin;tab('list');loadPhotos();
 </script></body></html>
