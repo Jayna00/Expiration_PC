@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="소비기한">
 <title>소비기한</title>
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png?v=2">
 <style>
 :root{color-scheme:light dark;--bg:#f7f5fa;--card:#fff;--ink:#24182f;--line:#ddd3e8;--main:#652f8d;--lime:#8cc63f;--warn:#b86e00;--bad:#c0303b;--panel:#ece6f4;--div:#0000001a}
 @media(prefers-color-scheme:dark){:root{--bg:#17101f;--card:#231931;--ink:#efe9f5;--line:#40305a;--main:#8a52b5;--lime:#a4d65e;--warn:#f0a83c;--bad:#ff6b73;--panel:#2a1f3d;--div:#ffffff1a}}
@@ -57,7 +57,7 @@ body.winter #snow{display:block;position:absolute;left:0;right:0;top:calc(env(sa
 <input id="api" placeholder="Worker 주소 (https://….workers.dev)">
 <div class="row"><button id="exp">백업 저장</button><button id="imp">백업 불러오기</button></div>
 <input id="file" type="file" accept=".json" hidden>
-<button id="upd" type="button">최신 버전 불러오기</button><div class="ver">v22</div></details>
+<button id="upd" type="button">최신 버전 불러오기</button><div class="ver">v23</div></details>
 </div>
 <div id="listPane"><div id="listTop"><div id="remind" hidden><span id="remindText"></span><button type="button" id="remindGo">백업하기</button><button type="button" id="remindLater">내일</button></div><div id="summary"></div><div class="row" id="seg"><button type="button" id="segOn">진행 중</button><button type="button" id="segDone">완료함</button></div></div>
 <div class="row"><select id="filter"></select><button type="button" id="find" aria-label="검색" style="width:52px;flex:none">🔍</button></div>
