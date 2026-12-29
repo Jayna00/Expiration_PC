@@ -39,6 +39,11 @@ html,body,button{touch-action:manipulation}button{-webkit-user-select:none;user-
 #catDlg{border-radius:18px;padding:14px}#catDlg .row{flex-wrap:nowrap}#catDlg .row button{flex:1;margin:0;padding:13px 4px;border:0;background:var(--line);color:var(--ink);font-size:14px}#catDlg #delF{color:var(--bad)}#catDlg #closeCat{position:absolute;top:6px;right:6px;width:44px;margin:0;border:0;background:none;color:var(--ink);padding:6px 0;font-size:24px;opacity:.6}
 #snow{display:none}body.winter{background-image:linear-gradient(rgba(120,140,255,.16),transparent 260px);background-repeat:no-repeat;background-size:100% 260px;padding-top:calc(env(safe-area-inset-top) + 40px)}
 body.winter #snow{display:block;position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 4px);height:36px;pointer-events:none;color:#a9c8ee}#snow svg{position:absolute;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round}
+.step{display:flex;align-items:center;gap:8px}.step span{flex:1}.step button{width:52px;height:48px;padding:0;margin:0;font-size:22px}.step input{width:76px;height:48px;margin:0;text-align:center}
+.dwrap{display:block;position:relative}#dateOpen{position:absolute;inset:0;width:100%;margin:0;background:none;border:0;opacity:0}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 0}.opt input{width:22px;height:22px;margin:0}
+#dateDlg{background:var(--card);color:var(--ink);border:1px solid var(--line);width:min(350px,94vw);border-radius:18px;padding:12px}.dhead{display:flex;align-items:center;gap:2px}.dhead b{flex:1;text-align:center}.dhead button{width:40px;margin:0;padding:8px 0;border:0;background:none;color:var(--ink);font-size:22px}
+#dGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:8px 0;text-align:center}#dGrid small{opacity:.6}#dGrid button{margin:0;padding:0;height:42px;border:1px solid transparent;background:none;color:var(--ink);font-size:16px}#dGrid button.now{border-color:var(--warn)}#dGrid button.on{background:var(--main);color:#fff}#dClose{width:100%;margin:0}
 </style></head><body>
 <button class="p" id="scan" aria-label="바코드 스캔"><span style="display:flex;align-items:center;justify-content:center;gap:12px;height:30px"><svg aria-hidden="true" width="86" height="32" viewBox="0 0 86 32" fill="#e0d3f0" style="flex:none"><path d="M2 10V4a2 2 0 0 1 2-2h8M74 2h8a2 2 0 0 1 2 2v6M84 22v6a2 2 0 0 1-2 2h-8M12 30H4a2 2 0 0 1-2-2v-6" fill="none" stroke="#e0d3f0" stroke-width="2.5" stroke-linecap="round"/><rect x="10.95" y="8" width="1.76" height="16"/><rect x="15.34" y="8" width="4.39" height="16"/><rect x="22.37" y="8" width="1.76" height="16"/><rect x="27.63" y="8" width="1.76" height="16"/><rect x="31.15" y="8" width="5.27" height="16"/><rect x="39.05" y="8" width="1.76" height="16"/><rect x="43.44" y="8" width="3.51" height="16"/><rect x="49.59" y="8" width="1.76" height="16"/><rect x="53.98" y="8" width="4.39" height="16"/><rect x="61.00" y="8" width="1.76" height="16"/><rect x="66.27" y="8" width="1.76" height="16"/><rect x="69.78" y="8" width="5.27" height="16"/></svg></span></button>
 <div id="regPane">
@@ -46,9 +51,9 @@ body.winter #snow{display:block;position:absolute;left:0;right:0;top:calc(env(sa
 <div id="status" role="status"></div>
 <form id="form">
 <div class="field"><input id="code" inputmode="numeric" placeholder="바코드"><label class="cam" aria-label="바코드 사진 찍기">📷<input id="shotCode" type="file" accept="image/*" capture="environment" hidden></label></div>
-<div class="prow"><label class="pic" aria-label="상품 사진"><img id="preview" alt="" hidden><span>📷<small>상품 사진</small></span><input id="photo" type="file" accept="image/*" hidden></label>
-<div><input id="name" placeholder="상품명" required><label>소비기한<input id="date" type="date" lang="ko-KR" required></label></div></div>
-<label>개수<input id="qty" type="number" inputmode="numeric" min="0" value="1"></label>
+<div class="prow"><label class="pic" aria-label="상품 사진"><img id="preview" alt="" hidden><span>📷<small>상품 사진</small></span><input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
+<div><input id="name" placeholder="상품명" required><label>소비기한<span class="dwrap"><input id="date" type="date" lang="ko-KR" required><button type="button" id="dateOpen" aria-label="소비기한 날짜 고르기"></button></span></label></div></div>
+<div class="step"><span>개수</span><button type="button" data-step="-1" aria-label="개수 줄이기">−</button><input id="qty" type="number" inputmode="numeric" min="0" value="1" aria-label="개수"><button type="button" data-step="1" aria-label="개수 늘리기">＋</button></div>
 <input id="memo" placeholder="메모">
 <select id="folder" hidden></select><div id="chips"></div>
 <button class="p" id="submit">저장</button><button type="button" id="cancel" hidden>수정 취소</button></form>
@@ -57,7 +62,7 @@ body.winter #snow{display:block;position:absolute;left:0;right:0;top:calc(env(sa
 <input id="api" placeholder="Worker 주소 (https://….workers.dev)">
 <div class="row"><button id="exp">백업 저장</button><button id="imp">백업 불러오기</button></div>
 <input id="file" type="file" accept=".json" hidden>
-<button id="upd" type="button">최신 버전 불러오기</button><div class="ver">v25</div></details>
+<label class="opt"><input type="checkbox" id="quick">날짜를 누르면 바로 확정</label><button id="upd" type="button">최신 버전 불러오기</button><div class="ver">v26</div></details>
 </div>
 <div id="listPane"><div id="listTop"><div id="remind" hidden><span id="remindText"></span><button type="button" id="remindGo">백업하기</button><button type="button" id="remindLater">내일</button></div><div id="summary"></div><div class="row" id="seg"><button type="button" id="segOn">진행 중</button><button type="button" id="segDone">완료함</button></div></div>
 <div class="row"><select id="filter"></select><button type="button" id="find" aria-label="검색" style="width:52px;flex:none">🔍</button></div>
@@ -69,6 +74,7 @@ body.winter #snow{display:block;position:absolute;left:0;right:0;top:calc(env(sa
 <div id="snow" aria-hidden="true"><svg style="left:5%;top:4px;opacity:0.9" width="19" height="19" viewBox="-12 -12 24 24"><g transform="rotate(0)"><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(0)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(60)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(120)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(180)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(240)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(300)"/></g></svg><svg style="left:20%;top:22px;opacity:0.55" width="10" height="10" viewBox="-12 -12 24 24"><g transform="rotate(24)"><path d="M0 0V-10" transform="rotate(0)"/><path d="M0 0V-10" transform="rotate(60)"/><path d="M0 0V-10" transform="rotate(120)"/><path d="M0 0V-10" transform="rotate(180)"/><path d="M0 0V-10" transform="rotate(240)"/><path d="M0 0V-10" transform="rotate(300)"/></g></svg><svg style="left:34%;top:3px;opacity:0.65" width="13" height="13" viewBox="-12 -12 24 24"><g transform="rotate(41)"><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(0)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(60)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(120)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(180)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(240)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(300)"/></g></svg><svg style="left:50%;top:20px;opacity:0.45" width="9" height="9" viewBox="-12 -12 24 24"><g transform="rotate(8)"><path d="M0 0V-10" transform="rotate(0)"/><path d="M0 0V-10" transform="rotate(60)"/><path d="M0 0V-10" transform="rotate(120)"/><path d="M0 0V-10" transform="rotate(180)"/><path d="M0 0V-10" transform="rotate(240)"/><path d="M0 0V-10" transform="rotate(300)"/></g></svg><svg style="left:64%;top:0px;opacity:0.85" width="21" height="21" viewBox="-12 -12 24 24"><g transform="rotate(17)"><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(0)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(60)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(120)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(180)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(240)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(300)"/></g></svg><svg style="left:79%;top:22px;opacity:0.6" width="11" height="11" viewBox="-12 -12 24 24"><g transform="rotate(33)"><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(0)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(60)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(120)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(180)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(240)"/><path d="M0 0V-11M-3 -7L0 -4.5L3 -7M-2.5 -10.5L0 -8.5L2.5 -10.5" transform="rotate(300)"/></g></svg><svg style="left:90%;top:4px;opacity:0.75" width="13" height="13" viewBox="-12 -12 24 24"><g transform="rotate(12)"><path d="M0 0V-10" transform="rotate(0)"/><path d="M0 0V-10" transform="rotate(60)"/><path d="M0 0V-10" transform="rotate(120)"/><path d="M0 0V-10" transform="rotate(180)"/><path d="M0 0V-10" transform="rotate(240)"/><path d="M0 0V-10" transform="rotate(300)"/></g></svg></div>
 <dialog id="catDlg"><button type="button" id="closeCat" aria-label="닫기">×</button><p id="catName"></p><div class="row"><button type="button" id="renF">이름 수정</button><button type="button" id="icoF">아이콘</button><button type="button" id="delF">삭제</button></div></dialog>
 <dialog id="dlg"><svg id="barsvg"></svg><button type="button" id="closeDlg">닫기</button></dialog>
+<dialog id="dateDlg"><div class="dhead"><button type="button" data-mv="-12" aria-label="이전 해">«</button><button type="button" data-mv="-1" aria-label="이전 달">‹</button><b id="dTitle"></b><button type="button" data-mv="1" aria-label="다음 달">›</button><button type="button" data-mv="12" aria-label="다음 해">»</button></div><div id="dGrid"></div><button type="button" id="dClose">닫기</button></dialog>
 <nav><button type="button" id="tReg">➕ 등록</button><button type="button" id="vList">📋 목록</button><button type="button" id="vCal">📅 달력</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.15/dist/index.js"></script>
@@ -136,15 +142,17 @@ async function read(src,w,h,part){
 }
 const SCAN=$('scan').innerHTML;
 function stop(){ctl?.getTracks().forEach(t=>t.stop());ctl=null;$('video').hidden=true;$('scan').innerHTML=SCAN}
-function found(v){stop();scanned=true;$('code').value=v;navigator.vibrate?.(80);lookup(v);$('form').scrollIntoView({behavior:'smooth'})}
+function found(v){stop();if(kept&&v!==kept)clearForm();scanned=true;$('code').value=v;navigator.vibrate?.(80);lookup(v);$('form').scrollIntoView({behavior:'smooth'})}
 function tab(t){
+  if(t==='list'&&kept)clearForm();
   if(t!=='reg'){stop();mode=t}
   document.body.dataset.tab=t;
   for(const[id,k]of[['tReg','reg'],['vList','list'],['vCal','cal']])$(id).className=k===t?'on':'';
   window.scrollTo(0,0);render();
 }
 $('scan').onclick=()=>$('video').hidden?startScan():stop();
-async function startScan(){
+let kept='';
+async function startScan(skip){
   if(editing)clearForm();
   tab('reg');
   const v=$('video');v.hidden=false;$('scan').textContent='스캔 닫기';v.scrollIntoView({block:'start'});
@@ -159,7 +167,7 @@ async function startScan(){
         if(v.videoWidth){
           const code=await read(v,v.videoWidth,v.videoHeight,[1,.6,.4][n%3]);
           if(ctl!==st)break;
-          if(code){$('status').textContent='인식 완료: '+code;return found(code)}
+          if(code&&code!==skip){$('status').textContent='인식 완료: '+code;return found(code)}
           $('status').textContent=`찾는 중… ${++n}회. 바코드를 화면 가운데에 두세요`;fails=0;
         }
       }catch(e){$('status').textContent='오류: '+(e.message||e.name);if(++fails>20)throw e}
@@ -180,6 +188,7 @@ $('shotCode').onchange=async e=>{
 $('code').onchange=e=>lookup(e.target.value.trim());
 $('form').onsubmit=e=>{
   e.preventDefault();
+  const keepShot=shot;
   const old=items.find(i=>i.id===editing),again=scanned&&!old;
   const it={id:old?old.id:Date.now(),code:$('code').value.trim(),name:$('name').value.trim(),date:$('date').value,memo:$('memo').value,qty:$('qty').value===''?1:+$('qty').value,folder:$('folder').value||'기타'};
   if(old?.done)it.done=old.done;
@@ -190,7 +199,11 @@ $('form').onsubmit=e=>{
   save('items',items);save('names',names);
   clearForm();render();
   $('status').textContent='저장했어요: '+it.name;
-  if(again)startScan();
+  if(again){
+    $('code').value=it.code;$('name').value=it.name;fill(it.folder);scanned=true;shot=keepShot;preview();showSame();
+    kept=it.code;
+    startScan(it.code);
+  }
 };
 const kdate=s=>{const[y,m,d]=s.split('-').map(Number);return `${y}년 ${m}월 ${d}일 (${'일월화수목금토'[new Date(y,m-1,d).getDay()]})`};
 const today=()=>ymd(new Date());
@@ -228,9 +241,10 @@ function chips(){
 function clearForm(){
   const keep=pin;
   $('form').reset();editing=null;scanned=false;shot=auto='';preview();fill(keep);
-  $('submit').textContent='저장';$('cancel').hidden=true;
+  $('submit').textContent='저장';$('cancel').hidden=true;kept='';
 }
 $('cancel').onclick=clearForm;
+$('code').addEventListener('input',()=>{if(kept){const v=$('code').value;clearForm();$('code').value=v}});
 let held=null,pressTimer,longFired=false,target='',press={x:0,y:0};
 const chip=e=>e.target.closest('button[data-f]');
 $('chips').onpointerdown=e=>{
@@ -397,4 +411,25 @@ $('file').onchange=async e=>{
 $('upd').onclick=async()=>{try{await fetch(location.href,{cache:'reload'});location.reload()}catch{alert('인터넷 연결을 확인해 주세요.')}};
 if([11,0,1].includes(new Date().getMonth()))document.body.classList.add('winter');
 fill(pin);tab('list');loadPhotos();
+
+let quick=load('quick',true),dMonth;
+$('quick').checked=quick;$('dateOpen').hidden=!quick;
+$('quick').onchange=()=>{quick=$('quick').checked;save('quick',quick);$('dateOpen').hidden=!quick};
+function drawDate(){
+  const y=dMonth.getFullYear(),m=dMonth.getMonth();
+  $('dTitle').textContent=`${y}년 ${m+1}월`;
+  let h=[...'일월화수목금토'].map(d=>`<small>${d}</small>`).join('')+'<span></span>'.repeat(new Date(y,m,1).getDay());
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const v=ymd(new Date(y,m,d));h+=`<button type="button" data-day="${v}" class="${v===today()?'now':''} ${v===$('date').value?'on':''}">${d}</button>`}
+  $('dGrid').innerHTML=h;
+}
+$('date').onfocus=()=>stop();
+$('dateOpen').onclick=e=>{e.preventDefault();stop();const[y,m]=($('date').value||today()).split('-').map(Number);dMonth=new Date(y,m-1,1);drawDate();$('dateDlg').showModal()};
+$('dateDlg').onclick=e=>{
+  const b=e.target.closest('button');
+  if(e.target===$('dateDlg')||b?.id==='dClose')return $('dateDlg').close();
+  if(!b)return;
+  if(b.dataset.mv){dMonth=new Date(dMonth.getFullYear(),dMonth.getMonth()+ +b.dataset.mv,1);return drawDate()}
+  $('date').value=b.dataset.day;$('dateDlg').close();
+};
+document.querySelector('.step').onclick=e=>{const n=e.target.dataset.step;if(n)$('qty').value=Math.max(1,(+$('qty').value||0)+ +n)};
 </script></body></html>
